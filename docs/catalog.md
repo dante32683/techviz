@@ -19,18 +19,18 @@ Shared fields:
   sqrt abs min max step atan2`, `pi`, `e`, params by name. JSON strings need `\\` for one backslash.
 
 Rules: labels only inside a diagram (no titles or sentences: explain in the chat; the one exception
-is the short caption per plot in a widget grid, below). One visual per answer unless asked. Read the
+is the short caption per plot in a widget grid, below). Draw only where a problem needs a visual: one
+figure per problem or part that needs one; text and math answers stay in the chat reply. Read the
 returned summary and diagnostics and fix the spec when the picture or its computed facts (nets,
 pointers, offsets) disagree with what you meant.
 
-Showing a figure (default): write a Markdown panel file with ```` ```techviz ```` blocks and show
-it with `show_panel` (the `techviz-panel` tools; `check_panel` first), even for a lone figure, with
-the explanation and math beside it. The image from `mcp__techviz__visual` sits in collapsed tool
-output that Dante rarely opens, so use `visual` to look at a render while you get a spec right, or
-with `out` to save an SVG and PNG (`theme: "paper"` for a white version for documents).
-
-Interactive (sliders or steps that teach something), or several plots shown together: call
-`show_widget` with exactly this for one spec, the spec as one line of JSON, and nothing else:
+Showing a figure: call `show_widget` right after the text the figure explains, with exactly this
+for one spec, the spec as one line of JSON, and nothing else. It draws inline in the reply, static,
+sliders (params), and step-through (steps) alike. Give plots `"size":[400,230]` unless they need
+more room. The image from `mcp__techviz__visual` sits in collapsed tool output that Dante rarely
+opens, so use `visual` to look at a render while you get a spec right, or with `out` to save an
+SVG and PNG (`theme: "paper"` for a white version for documents; on his phone, send the PNG with
+`SendUserFile`):
 ```html
 <div data-techviz-placeholder style="color:var(--text-secondary)">Loading diagram…</div>
 <script type="application/json" data-techviz>{"v":1,"kind":"plot",...}</script>
