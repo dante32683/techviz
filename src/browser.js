@@ -11,7 +11,7 @@ const css = `
 .tv-wrap{display:block;margin:0}
 .tv-svg{position:relative;width:fit-content;max-width:100%;margin:0 auto}
 .tv-svg svg{max-width:100%;height:auto;display:block;margin:0 auto;cursor:zoom-in}
-.tv-zoom{position:absolute;top:2px;right:2px;width:24px;height:24px;padding:0;display:flex;align-items:center;justify-content:center;font:15px/1 var(--font-sans,sans-serif);color:var(--text-secondary,#666);background:transparent;border:1px solid transparent;border-radius:6px;cursor:pointer;opacity:.55}
+.tv-zoom{position:absolute;top:2px;right:var(--tv-zoom-right,2px);width:24px;height:24px;padding:0;display:flex;align-items:center;justify-content:center;font:15px/1 var(--font-sans,sans-serif);color:var(--text-secondary,#666);background:transparent;border:1px solid transparent;border-radius:6px;cursor:pointer;opacity:.55}
 .tv-svg:hover .tv-zoom,.tv-zoom:focus-visible{opacity:1;border-color:var(--border,#ccc)}
 .tv-big{grid-column:1/-1}
 .tv-big .tv-svg{width:100%}
@@ -92,6 +92,30 @@ const backdrop = (el) => {
 }
 const toggle = (el) => (big === el ? collapse() : expand(el))
 
+// The host app draws its own menu button ("⋯": copy as image, download) over the
+// frame's top-right corner on hover. In the Claude desktop app (2026-12-07) its dots
+// sit about 22 px in from the frame's right and top edges and its hover box is about
+// 28 px square, so it ends about 36 px in; HOST_MENU_PX keeps a margin past that.
+// A drawing whose corner reaches that area moves its zoom button left of it, so a
+// click never lands on the host's menu. Layout changes (the drawing redrawn or
+// enlarged, the frame resized) re-place every button; nothing polls.
+const HOST_MENU_PX = 48
+const ZOOM_INSET_PX = 2
+const zoomBoxes = new Set()
+const placeZoom = (box) => {
+  const r = box.getBoundingClientRect()
+  const gap = document.documentElement.clientWidth - r.right
+  const under = r.top < HOST_MENU_PX && gap < HOST_MENU_PX && !document.fullscreenElement
+  box.style.setProperty('--tv-zoom-right', (under ? HOST_MENU_PX - gap : ZOOM_INSET_PX) + 'px')
+}
+const zoomLayout = typeof ResizeObserver === 'undefined' ? null
+  : new ResizeObserver(() => { for (const b of zoomBoxes) b.isConnected ? placeZoom(b) : zoomBoxes.delete(b) })
+const watchZoom = (box) => {
+  if (!zoomLayout) return
+  if (!zoomBoxes.size) zoomLayout.observe(document.documentElement)
+  zoomBoxes.add(box); zoomLayout.observe(box)
+}
+
 export function mount(script) {
   if (script.dataset.tvMounted) return
   script.dataset.tvMounted = '1'
@@ -117,6 +141,7 @@ export function mount(script) {
   zoom.addEventListener('click', (e) => { e.stopPropagation(); toggle(fig()) })
   const controls = document.createElement('div'); controls.className = 'tv-controls'
   root.append(svgBox, controls)
+  watchZoom(svgBox)
   const state = { params: {}, step: undefined }
   let pending = false
   const draw = () => {
