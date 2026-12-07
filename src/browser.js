@@ -37,12 +37,12 @@ const css = `
 .tv-math{font-family:Cambria,'Cambria Math','Times New Roman',serif}
 `
 
-function labelHtml(src) {
+function labelHtml(src, { upright = false } = {}) {
   const span = document.createElement('span')
   for (const r of parseLabel(src)) {
     const node = document.createElement(r.shift === -1 ? 'sub' : r.shift === 1 ? 'sup' : 'span')
     node.textContent = r.text
-    if (r.italic) { node.style.fontStyle = 'italic'; node.className = 'tv-math' }
+    if (r.italic && !upright) { node.style.fontStyle = 'italic'; node.className = 'tv-math' }
     span.appendChild(node)
   }
   return span
@@ -140,8 +140,17 @@ export function mount(script) {
     const input = document.createElement('input')
     Object.assign(input, { type: 'range', min: p.min, max: p.max, step: p.step, value: p.value })
     const out = document.createElement('span'); out.className = 'tv-val'
-    // A space before a unit (1.0 ms), none before a degree or percent sign (30°).
-    const show = () => { out.textContent = fmtVal(Number(input.value), p.step) + (p.unit ? (/^[°′″%]$/.test(p.unit) ? '' : ' ') + p.unit : '') }
+    const num = document.createElement('span')
+    out.appendChild(num)
+    // The unit is light TeX like every other label (\Omega, \mu s, m/s^{2}), so it goes
+    // through the label parser, all upright: alone, without its number, the parser would
+    // read ms or Hz as an italic quantity. A space before it (1.0 ms), none before ° or % (30°).
+    if (p.unit) {
+      const unit = labelHtml(p.unit, { upright: true })
+      if (!/^[°′″%]$/.test(unit.textContent)) out.append(' ')
+      out.appendChild(unit)
+    }
+    const show = () => { num.textContent = fmtVal(Number(input.value), p.step) }
     show()
     input.addEventListener('input', () => { state.params[p.name] = Number(input.value); show(); redraw() })
     wrap.append(labelHtml(p.label), input, out)
