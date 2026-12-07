@@ -113,4 +113,12 @@ from a `data-quiz` JSON spec, which sends the answers back to the chat.
 with `fbd` as the worked example. `probe/` is a
 small script that checks what a host page's sandbox allows.
 
+Testing widget behavior (the expand button, sliders) in the Claude desktop app: agents can't
+drive the app's own window with computer use, and its pages need app-patches' `devtools-port`
+(an app restart) for `tools/cdp.py`. Without that, serve a page that puts a widget page in an
+`<iframe allow="fullscreen 'none'">` (the app's frame blocks fullscreen) with a box standing in
+for the app's "⋯" menu, about 28 px square and 8 px in from the frame's top-right corner, and
+check it in the built-in browser. App-patches' `widget-techviz` puts the local `dist/` into every
+show_widget page, so a rebuild shows up in new widgets without a release.
+
 MIT licensed.
