@@ -99,3 +99,17 @@ test('isocline labels avoid strokes and use real minus signs', async () => {
   assert.ok(labels.some((t) => t.includes('x − 1')), labels.join(', '))
   assert.ok(labels.some((t) => t.includes('= −2')), labels.join(', '))
 })
+
+// A point label at the right or top edge of the range flips inside instead of running past the SVG.
+test('point labels at the edge stay inside the viewBox', async () => {
+  const spec = { v: 1, kind: 'plot', size: [300, 290], x: { range: [0, 6] }, y: { range: [0, 32] },
+    series: [{ y: '28-3x', domain: [0, 6] }], marks: [{ point: [0, 32], label: '28' }, { point: [6, 10], label: '1000' }] }
+  const r = await renderAsync(spec, { theme: 'paper' })
+  assert.ok(r.svg, r.text)
+  const [, , W] = r.svg.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number)
+  const end = [...r.svg.matchAll(/<text[^>]*x="([\d.]+)"[^>]*text-anchor="end"[^>]*><tspan>1000</g)]
+  assert.equal(end.length, 1, 'the right-edge label is anchored at its end')
+  assert.ok(Number(end[0][1]) <= W)
+  const top = [...r.svg.matchAll(/<text[^>]*y="([\d.]+)"[^>]*><tspan>28</g)]
+  assert.ok(top.length && Number(top[0][1]) > 14, 'the top-edge label drops below its point')
+})

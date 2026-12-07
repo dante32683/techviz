@@ -255,6 +255,16 @@ export default {
     for (let k = 1; k < ends.length; k++) if (ends[k].y - ends[k - 1].y < fs + 2) ends[k].y = ends[k - 1].y + fs + 2
     for (const e of ends) parts.push(labelSvg(e.label, e.x, e.y, theme, { anchor: 'start', fill: e.c, middle: true }))
 
+    // A label up and to the right of (px, py), flipped left or below when it would run past the
+    // SVG's edge: a point at the right end of the x range otherwise had its label cut off.
+    const EDGE = 2
+    const besideLabel = (lab, px, py, opts) => {
+      const w = measure(lab, fs)
+      const left = px + 7 + w > W - EDGE
+      const below = py - 7 - fs < EDGE
+      return labelSvg(lab, left ? px - 7 : px + 7, below ? py + 7 + fs : py - 7, theme, { ...opts, anchor: left ? 'end' : 'start' })
+    }
+
     // Marks: reference lines, points, segments, arrows and free text.
     marks.forEach((m, i) => {
       const path = `marks[${i}]`
@@ -275,11 +285,11 @@ export default {
           plotArea.push(el('line', { x1: X(x), y1: Y(y), x2: x0, y2: Y(y), stroke: theme.muted, 'stroke-dasharray': '3 3' }))
         }
         plotArea.push(el('circle', { cx: X(x), cy: Y(y), r: 4, fill: m.color ? c : theme.fg }))
-        if (lab) parts.push(labelSvg(lab, X(x) + 7, Y(y) - 7, theme, { anchor: 'start', fill: theme.fg }))
+        if (lab) parts.push(besideLabel(lab, X(x), Y(y), { fill: theme.fg }))
       } else if (m.segment || m.arrow) {
         const [[a, b], [cc, dd]] = (m.segment ?? m.arrow).map((p) => p.map((v) => val(v, env)))
         plotArea.push(el('line', { x1: X(a), y1: Y(b), x2: X(cc), y2: Y(dd), stroke: m.color ? c : theme.fg, 'stroke-width': 1.6, 'marker-end': m.arrow ? `url(#${uid}-arr)` : undefined }))
-        if (lab) parts.push(labelSvg(lab, (X(a) + X(cc)) / 2 + 6, (Y(b) + Y(dd)) / 2 - 6, theme, { anchor: 'start' }))
+        if (lab) parts.push(besideLabel(lab, (X(a) + X(cc)) / 2, (Y(b) + Y(dd)) / 2, {}))
       } else if (m.text && m.at) {
         const [x, y] = m.at.map((v) => val(v, env))
         parts.push(labelSvg(m.text, X(x), Y(y), theme, { anchor: m.anchor ?? 'middle', fill: m.color ? c : theme.fg }))

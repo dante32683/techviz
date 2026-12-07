@@ -1,6 +1,6 @@
 {
   "name": "techviz",
-  "version": "0.10.1",
+  "version": "0.10.2",
   "description": "Renderers for technical diagrams from compact JSON specs",
   "type": "module",
   "license": "MIT",
