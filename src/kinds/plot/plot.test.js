@@ -113,3 +113,13 @@ test('point labels at the edge stay inside the viewBox', async () => {
   const top = [...r.svg.matchAll(/<text[^>]*y="([\d.]+)"[^>]*><tspan>28</g)]
   assert.ok(top.length && Number(top[0][1]) > 14, 'the top-edge label drops below its point')
 })
+
+// The grid and axes are the frame: drawn first, so a curve is never crossed by a grid line.
+test('grid and axes are drawn under the curves, labels over them', async () => {
+  const r = await renderAsync({ v: 1, kind: 'plot', x: { range: [0, 6] }, series: [{ y: 'sin(x)', label: 'sin' }] }, { theme: 'paper' })
+  const curve = r.svg.indexOf('clip-path="url(')
+  const lastGrid = r.svg.lastIndexOf('stroke="#e4e2da"') // the paper theme's grid colour
+  assert.ok(curve > 0 && lastGrid > 0)
+  assert.ok(lastGrid < curve, 'a grid line comes after the curves')
+  assert.ok(r.svg.indexOf('>sin<', curve) > curve, 'the direct label comes after the curves')
+})

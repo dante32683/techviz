@@ -162,6 +162,9 @@ export default {
     if (yt && yt.length <= 3) parts.push(labelSvg(yt, fs + 2, (T + B) / 2, theme, { fill: theme.fg, middle: true }))
     else if (yt) parts.push(`<g transform="translate(${fs + 2},${(T + B) / 2}) rotate(-90)">${labelSvg(yt, 0, 0, theme, { fill: theme.fg })}</g>`)
 
+    // Everything so far (grid, axes, ticks, titles) is the frame, drawn under the curves;
+    // what parts gets from here on (direct labels, mark labels) is drawn over them.
+    const frameEnd = parts.length
     const plotArea = []
     const box = [xr[0], xr[1], yr[0], yr[1]]
 
@@ -296,7 +299,7 @@ export default {
       } else diag.warn(path, 'a mark needs x, y, point, segment, arrow, or text with at')
     })
 
-    const body = el('g', {}, [...parts.slice(0, 0), ...parts.filter((p, k) => k < 0), el('g', { 'clip-path': `url(#${clipId})` }, plotArea), ...parts])
+    const body = el('g', {}, [...parts.slice(0, frameEnd), el('g', { 'clip-path': `url(#${clipId})` }, plotArea), ...parts.slice(frameEnd)])
     const summary = `plot: x ${fmt(xr[0])} to ${fmt(xr[1])}, y ${fmt(yr[0])} to ${fmt(yr[1])}${ya.range ? '' : ' (auto)'}; ${series.length} series, ${marks.length} marks${spec.slopefield ? ', slope field' : ''}`
     return { body, width: W, height: H, defs: defs.join(''), summary, alt: 'plot' }
   },
