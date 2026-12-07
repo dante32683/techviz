@@ -57,7 +57,8 @@ Every figure gets an expand button in its corner; it or a click on the drawing o
 (with its caption) fullscreen, or, where the app's frame blocks fullscreen, at the panel's full
 width with the panel growing to fit. A second click, the button, or Esc shrinks it back. So keep
 grid plots compact and let Dante enlarge the one he's reading; don't size them up for legibility.
-Captions are plain text with Unicode math (y′, x², −), since the widget has no TeX. If no
+Captions are HTML, not TeX: write math with Unicode (y′, x², −) and subscripts with `<sub>`
+(`R<sub>add</sub>`, `V<sub>∞</sub>`), since `R_add` shows its underscore as typed. If no
 kind fits, a hand-written SVG or HTML widget is the fallback: flat, CSS variables for colors
 (`--text-primary`, `--text-secondary`, `--border`, `--bg-accent`), transparent background, no titles.
 Draw a hand-written SVG at 1 unit per px: `viewBox="0 0 680 H"` with text 12 to 14 px, and put
