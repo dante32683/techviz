@@ -3,7 +3,9 @@
 // and next buttons for steps. Interaction redraws locally, with no model call.
 // Each figure has an expand button (or a click on the drawing): fullscreen where
 // the frame allows it, else the figure spans the panel's width and the host grows
-// the panel to fit, as it does for any content change.
+// the panel to fit, as it does for any content change. Where neither would make the
+// drawing visibly bigger (a figure already about as wide as the panel, in a frame
+// that blocks fullscreen), the button is hidden and a click does nothing.
 
 import { render, prepare, parseLabel } from './index.js'
 
@@ -13,6 +15,8 @@ const css = `
 .tv-svg svg{max-width:100%;height:auto;display:block;margin:0 auto;cursor:zoom-in}
 .tv-zoom{position:absolute;top:2px;right:var(--tv-zoom-right,2px);width:24px;height:24px;padding:0;display:flex;align-items:center;justify-content:center;font:15px/1 var(--font-sans,sans-serif);color:var(--text-secondary,#666);background:transparent;border:1px solid transparent;border-radius:6px;cursor:pointer;opacity:.55}
 .tv-svg:hover .tv-zoom,.tv-zoom:focus-visible{opacity:1;border-color:var(--border,#ccc)}
+.tv-fixed .tv-zoom{display:none}
+.tv-fixed svg{cursor:auto}
 .tv-big{grid-column:1/-1}
 .tv-big .tv-svg{width:100%}
 .tv-big .tv-svg svg{width:100%;max-width:none;cursor:zoom-out}
@@ -97,23 +101,39 @@ const toggle = (el) => (big === el ? collapse() : expand(el))
 // sit about 22 px in from the frame's right and top edges and its hover box is about
 // 28 px square, so it ends about 36 px in; HOST_MENU_PX keeps a margin past that.
 // A drawing whose corner reaches that area moves its zoom button left of it, so a
-// click never lands on the host's menu. Layout changes (the drawing redrawn or
-// enlarged, the frame resized) re-place every button; nothing polls.
+// click never lands on the host's menu.
+// Without fullscreen (the frame lacks allow="fullscreen", as in the Claude desktop
+// app), expanding only widens the drawing to the panel; a drawing that would grow
+// by less than MIN_ENLARGE gets no button (tv-fixed), since a click would change nothing.
+// Layout changes (the drawing redrawn or enlarged, the frame resized) re-check every
+// figure; nothing polls.
 const HOST_MENU_PX = 48
 const ZOOM_INSET_PX = 2
-const zoomBoxes = new Set()
-const placeZoom = (box) => {
+const MIN_ENLARGE = 1.25
+const zoomFigs = new Map() // .tv-svg box -> () => the figure element expand() enlarges
+const canEnlarge = (box, el) => {
+  if (big === el || document.fullscreenEnabled) return true
+  const svg = box.querySelector('svg')
+  if (!svg) return false
+  // In place, the figure spans its grid row (a tv-item) or its own block's width.
+  const room = el.classList.contains('tv-item') ? el.parentElement.clientWidth : el.clientWidth
+  return room >= svg.getBoundingClientRect().width * MIN_ENLARGE
+}
+const placeZoom = (box, el) => {
+  box.classList.toggle('tv-fixed', !canEnlarge(box, el))
   const r = box.getBoundingClientRect()
   const gap = document.documentElement.clientWidth - r.right
   const under = r.top < HOST_MENU_PX && gap < HOST_MENU_PX && !document.fullscreenElement
   box.style.setProperty('--tv-zoom-right', (under ? HOST_MENU_PX - gap : ZOOM_INSET_PX) + 'px')
 }
 const zoomLayout = typeof ResizeObserver === 'undefined' ? null
-  : new ResizeObserver(() => { for (const b of zoomBoxes) b.isConnected ? placeZoom(b) : zoomBoxes.delete(b) })
-const watchZoom = (box) => {
+  : new ResizeObserver(() => {
+    for (const [box, fig] of zoomFigs) box.isConnected ? placeZoom(box, fig()) : zoomFigs.delete(box)
+  })
+const watchZoom = (box, fig) => {
   if (!zoomLayout) return
-  if (!zoomBoxes.size) zoomLayout.observe(document.documentElement)
-  zoomBoxes.add(box); zoomLayout.observe(box)
+  if (!zoomFigs.size) zoomLayout.observe(document.documentElement)
+  zoomFigs.set(box, fig); zoomLayout.observe(box)
 }
 
 export function mount(script) {
@@ -134,14 +154,14 @@ export function mount(script) {
   const uid = 'tv' + ++count
   const svgBox = document.createElement('div'); svgBox.className = 'tv-svg'
   const fig = () => root.closest('.tv-item') || root
-  svgBox.addEventListener('click', (e) => { if (e.target.closest('svg')) toggle(fig()) })
+  svgBox.addEventListener('click', (e) => { if (e.target.closest('svg') && !svgBox.classList.contains('tv-fixed')) toggle(fig()) })
   const zoom = document.createElement('button')
   zoom.type = 'button'; zoom.className = 'tv-zoom'
   zoom.textContent = '\u2922'; zoom.title = zoom.ariaLabel = 'Enlarge'
   zoom.addEventListener('click', (e) => { e.stopPropagation(); toggle(fig()) })
   const controls = document.createElement('div'); controls.className = 'tv-controls'
   root.append(svgBox, controls)
-  watchZoom(svgBox)
+  watchZoom(svgBox, fig)
   const state = { params: {}, step: undefined }
   let pending = false
   const draw = () => {

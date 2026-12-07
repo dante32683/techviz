@@ -55,7 +55,9 @@ height or `overflow:hidden` is needed:
 ```
 Every figure gets an expand button in its corner; it or a click on the drawing opens the figure
 (with its caption) fullscreen, or, where the app's frame blocks fullscreen, at the panel's full
-width with the panel growing to fit. A second click, the button, or Esc shrinks it back. So keep
+width with the panel growing to fit. A second click, the button, or Esc shrinks it back. Where
+fullscreen is blocked, a figure already about as wide as the panel can't grow, so it gets no button;
+a wide drawing (a breadboard) must be legible at panel width. So keep
 grid plots compact and let Dante enlarge the one he's reading; don't size them up for legibility.
 Captions are HTML, not TeX: write math with Unicode (y′, x², −) and subscripts with `<sub>`
 (`R<sub>add</sub>`, `V<sub>∞</sub>`), since `R_add` shows its underscore as typed. If no
