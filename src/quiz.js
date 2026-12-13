@@ -68,6 +68,10 @@ export function mount(script) {
   script.dataset.tqMounted = '1'
   const root = el('div', 'tq')
   script.parentNode.insertBefore(root, script)
+  // The "Loading quiz…" placeholder the author put before the spec goes once the sheet is drawn,
+  // as browser.js does for figures.
+  const prev = root.previousElementSibling
+  if (prev && prev.hasAttribute('data-techviz-placeholder')) prev.remove()
   let spec
   try { spec = JSON.parse(script.textContent) } catch (err) {
     root.appendChild(el('div', 'tq-err')).textContent = 'quiz: spec is not valid JSON: ' + err.message
