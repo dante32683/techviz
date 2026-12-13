@@ -2,10 +2,10 @@
 // spec and draws a closed-book answer sheet: a Start button that starts the timer, one
 // block per question (KaTeX math, code blocks, choices or a text box, a "guess" box, an
 // optional techviz figure), and a Submit button that sends every answer to the chat as
-// one message with sendPrompt. Answers are kept in localStorage, so a redrawn widget
-// keeps them. Spec fields: docs/quiz.md.
+// one message with sendPrompt. The start time and answers are saved as they change
+// (stateStore in quiz-core.js), so a redrawn widget keeps them. Spec fields: docs/quiz.md.
 
-import { inline, letter, check, formatAnswers } from './quiz-core.js'
+import { inline, letter, check, formatAnswers, stateStore } from './quiz-core.js'
 
 const KATEX = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/'
 const BASE = (document.currentScript && document.currentScript.src.replace(/[^/]*$/, '')) || ''
@@ -81,10 +81,18 @@ export function mount(script) {
   if (problems.length) { root.appendChild(el('div', 'tq-err')).textContent = 'quiz: ' + problems.join('\n'); return }
 
   const key = 'tq:' + (spec.id || spec.title || 'quiz')
-  let saved = {}
-  try { saved = JSON.parse(localStorage.getItem(key) || '{}') } catch {}
+  const store = stateStore(window)
+  store.load(key).then(text => {
+    let saved = {}
+    try { saved = JSON.parse(text || '{}') || {} } catch {}
+    draw(root, spec, key, saved, (state) => store.save(key, JSON.stringify(state)))
+  })
+}
+
+// Draws the sheet into root, starting from a saved {start, end, answers}; store(state) saves it.
+function draw(root, spec, key, saved, store) {
   const state = { start: saved.start || 0, end: saved.end || 0, answers: saved.answers || spec.questions.map(() => ({})) }
-  const save = () => { try { localStorage.setItem(key, JSON.stringify(state)) } catch {} }
+  const save = () => store(state)
 
   const n = spec.questions.length
   const bar = el('div', 'tq-bar')

@@ -21,8 +21,11 @@ PHYS 42 mock reading quiz [phys42-rq-2026-11-10]: my answers (4 min 12 s)
 3: 1.0e-4 T
 ```
 
-Answers and the start time are kept in `localStorage` under the quiz `id`, so a redrawn widget
-keeps them and a submitted quiz stays locked. KaTeX loads from jsDelivr; a question with a
+Answers and the start time are saved under the quiz `id` as they change, so a redrawn widget
+keeps them and a submitted quiz stays locked. In the Claude desktop app, which rebuilds a
+widget's sandboxed frame whenever it scrolls back into view, they go to `window.techvizStore`
+(app-patches' `widget-techviz`, kept in the claude.ai page's storage); elsewhere to the frame's
+`localStorage`, as far as the frame allows. KaTeX loads from jsDelivr; a question with a
 figure also loads `techviz.js` from the same folder as `quiz.js`.
 
 ## Spec

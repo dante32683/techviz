@@ -46,3 +46,28 @@ export function formatAnswers(spec, answers, seconds) {
   })
   return `${head}${time}\n${lines.join('\n')}`
 }
+
+/**
+ * Where a quiz keeps its state, given the page's window. In the Claude desktop app the widget
+ * frame is sandboxed and rebuilt whenever it scrolls back into view, so its own localStorage
+ * doesn't survive; there the app-patches widget-techviz patch provides window.techvizStore
+ * (get(key) resolves a string, null when nothing is saved, or undefined when the app didn't
+ * answer), backed by the claude.ai page's storage. Elsewhere (the phone, claude.ai) the
+ * quiz uses localStorage as far as the frame allows. load(key) resolves the saved string or
+ * null; save(key, text) never throws.
+ */
+export function stateStore(win) {
+  const local = {
+    get(key) { try { return win.localStorage.getItem(key) } catch { return null } },
+    set(key, text) { try { win.localStorage.setItem(key, text) } catch {} },
+  }
+  const host = win.techvizStore
+  if (!host) return { load: (key) => Promise.resolve(local.get(key)), save: local.set }
+  return {
+    load: (key) => Promise.resolve(host.get(key)).then((v) => (typeof v === 'string' || v === null ? v : local.get(key)), () => local.get(key)),
+    save(key, text) {
+      try { host.set(key, text) } catch {}
+      local.set(key, text)
+    },
+  }
+}
