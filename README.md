@@ -8,8 +8,7 @@ pointer targets, offsets, force sums, potential differences) that can be checked
 
 I built it so Claude can draw clean diagrams while helping with engineering
 coursework. It runs as a command-line tool, a Node library, and a browser
-bundle with sliders and step-through controls. It was written with Claude
-Code.
+bundle with sliders and step-through controls.
 
 | | |
 | --- | --- |
