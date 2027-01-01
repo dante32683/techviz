@@ -1,0 +1,6 @@
+{"v": 1, "kind": "progress",
+ "goals": [
+  {"name": "App start", "goal": 1, "unit": "s", "lower": true, "start": 4.2, "newest": 1.6},
+  {"name": "Memory", "goal": 80, "unit": "MB", "lower": true, "start": 210, "newest": 74},
+  {"name": "Scrolling", "goal": 120, "unit": "fps", "start": 55}
+ ]}

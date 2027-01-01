@@ -1,0 +1,10 @@
+{"v": 1, "kind": "progress",
+ "now": [
+  {"name": "Steady frames", "done": 14, "was": 8, "total": 60, "left": "Find the code behind the hitches, then fix it"},
+  {"name": "Cheaper land tiles", "done": 22, "was": 10, "total": 40, "left": "Timings, then the next speed-ups"}
+ ],
+ "waiting": [{"name": "How the far trees look", "done": 6, "was": 6, "total": 10, "left": "You pick from pictures"}],
+ "next": [
+  {"name": "Faster drawing", "done": 0, "total": 100, "left": "Starts after steady frames"},
+  {"name": "Older game versions and the release, with every check", "done": 0, "total": 50, "left": "Last, once you have played it and say it is ready"}
+ ]}

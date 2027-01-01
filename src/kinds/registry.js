@@ -22,6 +22,7 @@ import chain from './chain/index.js'
 import optics from './optics/index.js'
 import thermo from './thermo/index.js'
 import linalg from './linalg/index.js'
+import progress from './progress/index.js'
 
-export const KINDS = Object.fromEntries([plot, circuit, memory, layout, wave, fsm, fbd, breadboard, truss, field, ds, graph, bfield, scope, logic, kmap, smith, ac, chain, optics, thermo, linalg].map((k) => [k.kind, k]))
+export const KINDS = Object.fromEntries([plot, circuit, memory, layout, wave, fsm, fbd, breadboard, truss, field, ds, graph, bfield, scope, logic, kmap, smith, ac, chain, optics, thermo, linalg, progress].map((k) => [k.kind, k]))
 

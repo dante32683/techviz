@@ -41,6 +41,7 @@ bundle with sliders and step-through controls.
 | `optics` | Ray and wave optics: thin lenses and mirrors (alone or in systems) with the principal rays traced, refraction with Snell's law, partial and total internal reflection, slabs, prisms, apparent depth, and fibers, and double slits, gratings, single slits, and thin films, with images, angles, fringes, and thicknesses computed and checked |
 | `thermo` | Thermodynamics with the energy bookkeeping computed: P-V and T-S diagrams of isobaric, isochoric, isothermal, and adiabatic legs and of Carnot, Otto, Diesel, Brayton, and Stirling cycles (or any loop), with the work shaded and W, Q, ΔE_int, and ΔS per leg, efficiency against the Carnot limit, and COP run backward; heat engine, refrigerator, and heat pump energy flows; heating curves with phase changes; and Maxwell–Boltzmann speed distributions |
 | `linalg` | Linear algebra with exact fractions: 2×2 maps on the grid with the unit square or an F, det as the signed area, and compositions stepped (rotations, reflections, shears, scalings, projections); vectors with head-to-tail sums, combinations that reach a target, spans, projections, and angles in ℝ² or ℝ³; eigenvector lines that stay put; row reduction to RREF one labeled operation per step with the solution in parametric vector form; and least squares, with det, the inverse, eigenpairs, rank, and bases for Col A and Nul A computed and checked |
+| `progress` | How far along work is: measured goals as bars for the start, previous, and newest build on a track that ends at the goal, or jobs as bars as long as the job is big |
 
 Every spec can also have `params` (named values, drawn as sliders in the
 browser) and `steps` (stages shown one at a time). The field reference for
@@ -95,7 +96,7 @@ adds the slider and step controls:
 
 ```html
 <script type="application/json" data-techviz>{"v":1,"kind":"plot", ...}</script>
-<script src="https://cdn.jsdelivr.net/gh/dante32683/techviz@v0.10.8/dist/techviz.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/dante32683/techviz@v0.11.0/dist/techviz.js"></script>
 ```
 
 ## Development

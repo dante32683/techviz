@@ -1,0 +1,8 @@
+{"v": 1, "kind": "progress",
+ "builds": {"start": "before the rebuild"},
+ "goals": [
+  {"name": "Typical fps", "goal": 240, "start": 492, "previous": 530, "newest": 561},
+  {"name": "Slowest 1% of frames", "goal": 240, "unit": "fps", "start": 98, "previous": 70, "newest": 74, "noise": 5},
+  {"name": "Deep zoom, not blocky after 1 s", "goal": 100, "unit": "%", "start": 8, "newest": 31},
+  {"name": "Cost of one land tile", "goal": 7.7, "unit": "ms", "lower": true, "start": 36, "previous": 13, "newest": 10}
+ ]}
