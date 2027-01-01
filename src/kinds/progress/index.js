@@ -1,6 +1,6 @@
 // progress: how far along work is, as bars. Two views, one per spec:
 // - goals: each measured goal as bars for the start, the previous build, and the newest build,
-//   on a track whose right end is the goal.
+//   with a line at the goal.
 // - jobs (now, waiting, next): one bar per job, as long as the job is big, filled as far as it is
 //   done, with what is new since last time in a lighter shade.
 // Two views rather than two kinds, since a status report usually shows one after the other.
@@ -18,7 +18,7 @@ const VALUE_W = 96 // right of a goal's bar: its number. The legend alone names 
 const GOAL_MARK = 3
 const COUNT_W = 74 // room for "120/200" right of a job's bar
 const LINE = 18 // one line of small text
-const PREVIOUS = 0.5, TRACK = 0.16 // opacities: the previous build's bar, the empty track
+const PREVIOUS = 0.5, TRACK = 0.16 // opacities: the previous build's bar, what is left of a job
 const NEW = '#8FCBFA' // points new since last time: the done blue, lighter in both themes
 
 const BUILDS = ['start', 'previous', 'newest']
@@ -92,23 +92,22 @@ function renderGoals(spec, { theme, diag }) {
     p.text(g.name, EDGE, y, { size: NAME, weight: 600 })
     p.text(aim, WIDTH - EDGE, y, { anchor: 'end', fill: theme.muted })
     if (width(g.name, NAME) * 1.06 + width(aim, TEXT) + 16 > WIDTH - 2 * EDGE) diag.warn(`goals[${i}].name`, 'the name runs into the goal; shorten it')
+    const first = y + BAR_PITCH - BAR + 1
     for (const b of builds) {
       y += BAR_PITCH
       const top = y - BAR + 1
       const v = g[b]
       const newest = b === 'newest'
       if (isNumber(v)) {
-        p.bar(barX, top, barW, theme.muted, TRACK)
         p.bar(barX, top, barW * g.share(v), ...(newest && g.worseThan.length ? [red, 1] : fills[b]))
         const ink = newest ? theme.fg : theme.muted
         p.text(unitText(v, g.unit), barX + barW + 10, y, { fill: ink, weight: newest ? 600 : undefined })
         if (g.met(v)) p.check(barX + barW + 10 + width(unitText(v, g.unit), TEXT) * (newest ? 1.06 : 1) + 7, y, ink)
       } else {
-        p.parts.push(el('rect', { x: barX + 0.5, y: top + 0.5, width: barW - 1, height: BAR - 1, rx: 3, fill: 'none', stroke: theme.faint, 'stroke-dasharray': '3 3' }))
         p.text('not timed', barX + barW + 10, y, { fill: theme.muted })
       }
-      p.parts.push(el('rect', { x: barX + barW - GOAL_MARK, y: top - 1, width: GOAL_MARK, height: BAR + 2, rx: 1, fill: amber }))
     }
+    p.parts.push(el('rect', { x: barX + barW - GOAL_MARK, y: first - 2, width: GOAL_MARK, height: y + 1 - first + 4, rx: 1, fill: amber }))
     y += 42
   })
 

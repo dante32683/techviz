@@ -2,12 +2,12 @@
 
 One spec draws goals or jobs, never both; draw two figures for both.
 
-Goals, each a track whose right end is the goal:
+Goals, each with a line at its right end, where the goal is:
 
 - `goals`: a list in the order to show, each
   - `name`: a few words. `goal`: the number to reach. `unit`: `"fps"`, `"ms"`, `"%"`; leave it out when the name says it.
   - `start`, `previous`, `newest`: the measured number on each build. Leave one out when it wasn't timed:
-    its bar is dashed and says so. When no goal has `previous`, only two bars are drawn.
+    its row says "not timed". When no goal has `previous`, only two bars are drawn.
   - `lower: true`: a lower number is better (a time, a cost, memory). The bar is then goal/value, so longer is still better.
   - `noise`: how far two runs of one build differ. The newest bar turns red when it is worse than the
     start or the previous build by more than this (default 0). A goal that is met is never red.
