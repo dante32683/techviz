@@ -14,7 +14,7 @@ const WIDTH = 680 // the chat widget's width, so 1 unit is 1 px there
 const EDGE = 4
 const NAME = 15, TEXT = 13 // font sizes
 const BAR = 11, BAR_PITCH = 19 // one bar, and from one bar to the next
-const ROW_LABEL_W = 78, VALUE_W = 96 // beside a goal's bars: which build, and its number
+const VALUE_W = 96 // right of a goal's bar: its number. The legend alone names the builds.
 const GOAL_MARK = 3
 const COUNT_W = 74 // room for "120/200" right of a job's bar
 const LINE = 18 // one line of small text
@@ -77,7 +77,7 @@ function renderGoals(spec, { theme, diag }) {
   const fills = { start: [theme.muted, 0.75], previous: [color('blue'), PREVIOUS], newest: [color('blue'), 1] }
   const red = color('red'), amber = color('amber')
   const p = painter(theme)
-  const barX = EDGE + ROW_LABEL_W, barW = WIDTH - 2 * EDGE - ROW_LABEL_W - VALUE_W
+  const barX = EDGE, barW = WIDTH - 2 * EDGE - VALUE_W
 
   let x = EDGE
   for (const b of builds) x = p.swatch(x, 14, names[b] === LEGEND[b] ? LEGEND[b] : `${LEGEND[b]}: ${names[b]}`, ...fills[b])
@@ -97,7 +97,6 @@ function renderGoals(spec, { theme, diag }) {
       const top = y - BAR + 1
       const v = g[b]
       const newest = b === 'newest'
-      p.text(LEGEND[b], EDGE, y, { fill: newest ? theme.fg : theme.muted })
       if (isNumber(v)) {
         p.bar(barX, top, barW, theme.muted, TRACK)
         p.bar(barX, top, barW * g.share(v), ...(newest && g.worseThan.length ? [red, 1] : fills[b]))
