@@ -1,0 +1,4 @@
+{"v": 1, "kind": "progress", "goals": [
+  {"name": "Slowest 1% of frames", "goal": 240, "unit": "fps", "start": 98, "newest": 74, "noise": 10, "predicted": [100, 115]},
+  {"name": "Typical fps", "goal": 240, "unit": "fps", "start": 492, "newest": 561, "predicted": [600, 660]},
+  {"name": "Cost of one tile", "goal": 7.7, "unit": "ms", "lower": true, "start": 36, "newest": 10, "predicted": [5, 8]}]}

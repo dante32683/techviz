@@ -30,6 +30,22 @@ test('jobs add up, and bars are as long as the job is big', async () => {
   assert.match(out.summary, /2 jobs, 12\/120 points done, 4 new since last time/)
 })
 
+test('what is predicted is drawn dashed, and never counts as reached', async () => {
+  const g = await run(goal({ start: 20, newest: 50, predicted: [90, 120] }))
+  assert.match(g.summary, /20 -> 50, predicted 90 to 120 \(goal 100, 50% of the way\)/)
+  assert.ok(g.svg.includes('Predicted') && g.svg.includes('stroke-dasharray'))
+  assert.match((await run(goal({ start: 20, newest: 50, predicted: 70 }))).summary, /predicted 70 /)
+  assert.ok(!(await run(goal({ start: 20, newest: 50 }))).svg.includes('Predicted'))
+  const jobs = await run({ v: 1, kind: 'progress', now: [{ name: 'A', done: 12, predicted: 20, total: 40 }, { name: 'B', done: 1, total: 2 }] })
+  assert.match(jobs.summary, /13\/42 points done, 0 new since last time, 21 predicted for next time/)
+})
+
+test('a prediction the wrong way round, or behind what is done, is refused', async () => {
+  const message = async (spec) => { const r = await run(spec).catch((e) => ({ error: e })); return JSON.stringify(r.diagnostics ?? r.error?.message ?? r.error) }
+  assert.match(await message(goal({ start: 1, predicted: [9, 3] })), /lowest, highest/)
+  assert.match(await message({ v: 1, kind: 'progress', now: [{ name: 'A', done: 9, predicted: 5, total: 20 }] }), /from done to total/)
+})
+
 test('bad input says what to write', async () => {
   const message = async (spec) => { const r = await run(spec).catch((e) => ({ error: e })); return JSON.stringify(r.diagnostics ?? r.error?.message ?? r.error) }
   assert.match(await message({ v: 1, kind: 'progress' }), /give \\?"goals/)

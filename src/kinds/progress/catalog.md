@@ -11,6 +11,8 @@ Goals, each with a line at its right end, where the goal is:
   - `lower: true`: a lower number is better (a time, a cost, memory). The bar is then goal/value, so longer is still better.
   - `noise`: how far two runs of one build differ. The newest bar turns red when it is worse than the
     start or the previous build by more than this (default 0). A goal that is met is never red.
+  - `predicted`: what you expect of the next build, a number or `[lowest, highest]` (the smaller number first). Drawn last, dashed and
+    nearly empty, so that nobody takes it for a measurement.
 - `builds`: names for the legend, optional: `{"start": "before the rebuild", "newest": "2 Jan"}`. Keep them to three words.
 
 Jobs, each bar as long as its `total`:
@@ -18,13 +20,14 @@ Jobs, each bar as long as its `total`:
 - `now`, `waiting`, `next`: lists for "Being worked on now", "Waiting on you", and "Next", each job
   - `name`. `done` and `total`: effort points. `left`: what's left, about ten words.
   - `was`: points done last time; the gain since then is drawn lighter. Leave it out for a new job.
+  - `predicted`: points you expect to be done next time, at least `done`; the step there is drawn dashed.
 
 The summary gives every goal's numbers, its share of the way, and WORSE where one is, or the jobs' points added up.
 
 ```json
 {"v": 1, "kind": "progress", "goals": [
   {"name": "Slowest 1% of frames", "goal": 240, "unit": "fps", "start": 98, "previous": 70, "newest": 74, "noise": 5},
-  {"name": "Cost of one tile", "goal": 7.7, "unit": "ms", "lower": true, "start": 36, "newest": 10}]}
+  {"name": "Cost of one tile", "goal": 7.7, "unit": "ms", "lower": true, "start": 36, "newest": 10, "predicted": [5, 7]}]}
 ```
 
 ```json
